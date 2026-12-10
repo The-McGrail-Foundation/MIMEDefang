@@ -2,6 +2,13 @@ WARNING: Before upgrading MIMEDefang, please search this file for
 *** NOTE INCOMPATIBILITY ** to see if anything has changed that might
 affect your filter.
 
+2026-12-10 Giovanni Bechis <g.bechis@snb.it>
+
+        * New Mail::MIMEDefang::MIME::FileType module, it recognises a file
+          from its content (archives, programs, documents, images)
+          and reports attachments whose name hides what they are,
+          such as a RAR archive renamed to .tar.
+
 2026-11-18 Giovanni Bechis <gbechis@pccc.com>
 
         * `action_*_header_now` accept an optional last `inputmsg_only`

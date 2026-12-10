@@ -37,7 +37,9 @@ our @EXPORT = qw(time_str hour_str
                  synthesize_received_header copy_or_link
                  re_match re_match_ext re_match_in_rar_directory re_match_in_zip_directory
                  re_match_in_7zip_directory re_match_in_tgz_directory md_copy_orig_msg_to_work_dir_as_mbox_file
-		 md_get_plain_text_body read_results);
+		 md_get_plain_text_body read_results
+		 md_file_type md_file_type_from_name md_file_type_mismatch md_file_type_dangerous
+		 md_entity_file_type_mismatch md_entity_file_type_dangerous);
 our @EXPORT_OK = qw(md_init gen_mx_id);
 
 =item time_str
@@ -532,6 +534,58 @@ sub re_match_in_zip_directory {
   return 0;
 }
 use strict 'subs';
+
+=item md_file_type, md_file_type_from_name, md_file_type_mismatch, md_file_type_dangerous
+
+=item md_entity_file_type_mismatch, md_entity_file_type_dangerous
+
+Methods that recognise a file from its content and compare it with its name,
+to catch, for instance, a RAR archive sent as F<invoice.tar>.  They are
+implemented in L<Mail::MIMEDefang::MIME::FileType>, which is loaded the first
+time one of them is called; see that module for their arguments.  If the
+module cannot be loaded they log an error and return "no opinion".
+
+=cut
+
+my $FileTypeLoaded;
+
+# Compiles Mail::MIMEDefang::MIME::FileType the first time it is needed.
+sub _load_filetype {
+  return $FileTypeLoaded if defined $FileTypeLoaded;
+  $FileTypeLoaded = eval { require Mail::MIMEDefang::MIME::FileType; 1 } ? 1 : 0;
+  md_syslog('err', "Cannot load Mail::MIMEDefang::MIME::FileType: $@") unless $FileTypeLoaded;
+  return $FileTypeLoaded;
+}
+
+sub md_file_type {
+  return unless _load_filetype();
+  goto &Mail::MIMEDefang::MIME::FileType::md_file_type;
+}
+
+sub md_file_type_from_name {
+  return unless _load_filetype();
+  goto &Mail::MIMEDefang::MIME::FileType::md_file_type_from_name;
+}
+
+sub md_file_type_mismatch {
+  return (wantarray ? () : 0) unless _load_filetype();
+  goto &Mail::MIMEDefang::MIME::FileType::md_file_type_mismatch;
+}
+
+sub md_file_type_dangerous {
+  return 0 unless _load_filetype();
+  goto &Mail::MIMEDefang::MIME::FileType::md_file_type_dangerous;
+}
+
+sub md_entity_file_type_mismatch {
+  return (wantarray ? () : 0) unless _load_filetype();
+  goto &Mail::MIMEDefang::MIME::FileType::md_entity_file_type_mismatch;
+}
+
+sub md_entity_file_type_dangerous {
+  return 0 unless _load_filetype();
+  goto &Mail::MIMEDefang::MIME::FileType::md_entity_file_type_dangerous;
+}
 
 =item md_copy_orig_msg_to_work_dir_as_mbox_file
 

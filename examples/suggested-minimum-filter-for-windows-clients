@@ -114,6 +114,28 @@ sub filter_bad_filename  {
         return 0;
 }
 
+# This procedure returns the real type of entities whose content is a
+# program, a shortcut, a disk image or an archive that their name hides
+# (e.g. a RAR archive named invoice.tar or a program named report.pdf),
+# and 0 otherwise.
+sub filter_disguised_file {
+        my($entity, $fname, $type) = @_;
+
+        my $bh = $entity->bodyhandle();
+        return 0 unless defined($bh) and defined($bh->path());
+
+        # Allow winmail.dat (TNEF) attachments sent by Outlook, but only
+        # when they really contain TNEF data
+        if ((lc($fname) eq 'winmail.dat' or lc($type) eq 'application/ms-tnef') and
+            (md_file_type($bh->path()) // '') eq 'tnef') {
+                return 0;
+        }
+
+        # Programs, shortcuts, disk images and archives
+        return md_entity_file_type_dangerous($entity,
+                '^(exe|elf|lnk|one|chm|iso|rar|7z|zip|cab|arj|lzh|ace|gzip|bzip2|xz|zstd|tar)$');
+}
+
 #***********************************************************************
 # %PROCEDURE: filter_begin
 # %ARGUMENTS:
@@ -195,6 +217,11 @@ sub filter {
     if (filter_bad_filename($entity)) {
         md_graphdefang_log('bad_filename', $fname, $type);
         return action_drop_with_warning("An attachment named $fname was removed from this document as it\nconstituted a security hazard.    If you require this document, please contact\nthe sender and arrange an alternate means of receiving it.\n");
+    }
+
+    if (my $real = filter_disguised_file($entity, $fname, $type)) {
+        md_graphdefang_log('disguised_file', "$fname:$real", $type);
+        return action_drop_with_warning("An attachment named $fname was removed from this document as its\ncontent ($real) does not match its name.    If you require this document, please contact\nthe sender and arrange an alternate means of receiving it.\n");
     }
 
     return action_accept();

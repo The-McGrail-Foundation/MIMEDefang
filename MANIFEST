@@ -121,6 +121,7 @@ modules/lib/Mail/MIMEDefang/ML/GLiClass.pm
 modules/lib/Mail/MIMEDefang/ML/Laya.pm
 modules/lib/Mail/MIMEDefang/ML/OpenAI.pm
 modules/lib/Mail/MIMEDefang/MIME/Base64.pm
+modules/lib/Mail/MIMEDefang/MIME/FileType.pm
 modules/lib/Mail/MIMEDefang/Net.pm
 modules/lib/Mail/MIMEDefang.pm
 modules/lib/Mail/MIMEDefang/RFC2822.pm
@@ -201,6 +202,7 @@ t/docker/docker-compose-sendmail.yml
 t/docker/dockerML.sh
 t/docker/dockerPostfix.sh
 t/docker/dockerSendmail.sh
+t/filetype.t
 t/graphdefang.t
 t/headers.t
 t/helo.t

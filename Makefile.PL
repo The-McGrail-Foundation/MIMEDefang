@@ -966,6 +966,11 @@ md_module_manpages:
 \t\t--release=\$(MD_VERSION) \\
 \t\tmodules/lib/Mail/MIMEDefang/MIME/Base64.pm "modules/man/Mail::MIMEDefang::MIME::Base64.\$(MD_MAN3EXT)"
 \t\$(FULLPERL) "-MExtUtils::Command::MM" -e pod2man "--" --section=\$(MD_MAN3EXT) --perm_rw=644 \\
+\t\t--center="Mail::MIMEDefang::MIME::FileType Documentation" \\
+\t\t--name="Mail::MIMEDefang::MIME::FileType" \\
+\t\t--release=\$(MD_VERSION) \\
+\t\tmodules/lib/Mail/MIMEDefang/MIME/FileType.pm "modules/man/Mail::MIMEDefang::MIME::FileType.\$(MD_MAN3EXT)"
+\t\$(FULLPERL) "-MExtUtils::Command::MM" -e pod2man "--" --section=\$(MD_MAN3EXT) --perm_rw=644 \\
 \t\t--center="Mail::MIMEDefang::Net Documentation" \\
 \t\t--name="Mail::MIMEDefang::Net" \\
 \t\t--release=\$(MD_VERSION) \\
@@ -1106,6 +1111,7 @@ install_man: pod2man
 \t    Mail::MIMEDefang::Mail.\$(MD_MAN3EXT) \\
 \t    Mail::MIMEDefang::MIME.\$(MD_MAN3EXT) \\
 \t    Mail::MIMEDefang::MIME::Base64.\$(MD_MAN3EXT) \\
+\t    Mail::MIMEDefang::MIME::FileType.\$(MD_MAN3EXT) \\
 \t    Mail::MIMEDefang::Net.\$(MD_MAN3EXT) \\
 \t    Mail::MIMEDefang::RFC2822.\$(MD_MAN3EXT) \\
 \t    Mail::MIMEDefang::SPF.\$(MD_MAN3EXT) \\

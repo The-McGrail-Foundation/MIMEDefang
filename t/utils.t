@@ -7,6 +7,7 @@ use base qw(Mail::MIMEDefang::Unit);
 use Test::Most;
 
 use File::Temp ();
+use MIME::Entity;
 use MIME::Parser;
 
 use Mail::MIMEDefang;
@@ -270,6 +271,36 @@ EOS
   is(re_match_in_rar_directory("t/data/multi.7z", '\.exe$'), 1, 'exe after the first entry');
   is(re_match_in_rar_directory("t/data/multi.7z", '\.doc$'), 0, 'no match');
   is(re_match_in_rar_directory("t/data/multi.7z", '\.scr$'), 0, 'stops at the closing separator');
+}
+
+sub t_file_type_wrappers : Test(9)
+{
+  # The wrappers load Mail::MIMEDefang::MIME::FileType on their first call
+  my $code = 'use Mail::MIMEDefang::Utils;'
+           . 'print exists $INC{"Mail/MIMEDefang/MIME/FileType.pm"} ? 1 : 0;'
+           . 'md_file_type($0);'
+           . 'print exists $INC{"Mail/MIMEDefang/MIME/FileType.pm"} ? 1 : 0;';
+  my $out = `"$^X" -Imodules/lib -e '$code'`;
+  is(substr($out, 0, 1), '0', 'FileType not loaded by Mail::MIMEDefang::Utils');
+  is(substr($out, 1, 1), '1', 'FileType loaded on first call');
+
+  my $dir = File::Temp::tempdir(CLEANUP => 1);
+  my $rar = "$dir/invoice.bin";
+  open(my $fh, '>:raw', $rar) or die "$rar: $!";
+  print $fh "Rar!\x1a\x07\x01\x00" . ("\x00" x 600);
+  close($fh);
+  my $dangerous = '^(exe|rar|zip)$';
+
+  is(md_file_type($rar), 'rar', 'md_file_type');
+  is_deeply([md_file_type_from_name('x.tar.gz')], ['gzip'], 'md_file_type_from_name');
+  is_deeply([md_file_type_mismatch($rar, 'invoice.tar')], ['tar', 'rar'], 'md_file_type_mismatch');
+  is(scalar(md_file_type_mismatch($rar, 'invoice.rar')), 0, 'md_file_type_mismatch scalar context');
+  is(md_file_type_dangerous($rar, 'photo.jpg', $dangerous), 'rar', 'md_file_type_dangerous');
+
+  my $entity = MIME::Entity->build(Path => $rar, Type => 'application/x-tar',
+                                   Filename => 'invoice.tar', Encoding => 'base64');
+  is_deeply([md_entity_file_type_mismatch($entity)], ['tar', 'rar'], 'md_entity_file_type_mismatch');
+  is(md_entity_file_type_dangerous($entity, $dangerous), 'rar', 'md_entity_file_type_dangerous');
 }
 
 sub t_gen_mx_id : Test(1)
